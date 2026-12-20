@@ -1,0 +1,234 @@
+/* Radar loop: charcoal map ground, numbered cool ramp, radar intensity ramp = motion only. Flat colour. */
+:root {
+	color-scheme: dark;
+	--g0: #0e1114;
+	--g1: #121518;
+	--g2: #1c2126;
+	--g3: #2a3138;
+	--g4: #3d4650;
+	--g5: #808b96;
+	--g7: #a9b4be;
+	--g9: #e9edf1;
+
+	--r0: #232a31; /* recorded, no motion */
+	--r1: #9be0ff;
+	--r2: #3cc46b;
+	--r3: #f2cf3a;
+	--r4: #f08a24;
+	--r5: #d7373a;
+	--gap: var(--g4); /* no recording */
+
+	--live: #c42b30;
+	--replay: #f2cf3a;
+	--warn: #f08a24;
+	--ok: #3cc46b;
+	--err: #ff8f8a;
+
+	--font: 'Public Sans Variable', system-ui, sans-serif;
+	--radius: 6px;
+	--ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+html,
+body {
+	height: 100%;
+}
+
+body {
+	background: var(--g1);
+	color: var(--g9);
+	font: 14px/1.4 var(--font);
+	font-variant-numeric: tabular-nums;
+	-webkit-font-smoothing: antialiased;
+	-webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+	background: var(--r1);
+	color: var(--g0);
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+}
+
+button,
+input,
+select {
+	font: inherit;
+	color: inherit;
+}
+
+button {
+	background: none;
+	border: 0;
+	cursor: pointer;
+}
+
+:focus-visible {
+	outline: 2px solid var(--r1);
+	outline-offset: 2px;
+	border-radius: 4px;
+}
+
+* {
+	scrollbar-width: thin;
+	scrollbar-color: var(--g3) transparent;
+}
+
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	background: var(--g9);
+	color: #101316;
+	font-weight: 600;
+	padding: 10px 14px;
+	border-radius: var(--radius);
+	white-space: nowrap;
+	transition: background 150ms var(--ease), opacity 150ms var(--ease);
+}
+.btn:hover {
+	background: #fff;
+}
+.btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+.btn.ghost {
+	background: var(--g2);
+	color: var(--g9);
+}
+.btn.ghost:hover {
+	background: var(--g3);
+}
+.btn.sm {
+	padding: 7px 11px;
+	font-size: 13px;
+}
+
+.seg {
+	display: flex;
+	background: var(--g2);
+	border-radius: var(--radius);
+	padding: 3px;
+}
+.seg button {
+	font-weight: 500;
+	font-size: 12.5px;
+	padding: 6px 10px;
+	border-radius: 4px;
+	color: var(--g7);
+}
+.seg button:hover {
+	color: var(--g9);
+}
+.seg button[aria-pressed='true'] {
+	background: var(--g4);
+	color: var(--g9);
+}
+
+.lv--1 {
+	background: var(--gap);
+}
+.lv-0 {
+	background: var(--r0);
+}
+.lv-1 {
+	background: var(--r1);
+}
+.lv-2 {
+	background: var(--r2);
+}
+.lv-3 {
+	background: var(--r3);
+}
+.lv-4 {
+	background: var(--r4);
+}
+.lv-5 {
+	background: var(--r5);
+}
+.lv--2 {
+	background: transparent;
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.chipbtn {
+	background: var(--g2);
+	color: var(--g9);
+	padding: 7px 12px;
+	border-radius: var(--radius);
+	font-weight: 500;
+	font-size: 13px;
+	display: inline-flex;
+	gap: 7px;
+	align-items: center;
+	white-space: nowrap;
+}
+.chipbtn:hover {
+	background: var(--g3);
+}
+.chipbtn[aria-pressed='true'],
+.chipbtn.on {
+	background: var(--g9);
+	color: var(--g0);
+}
+.dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--live);
+	flex: none;
+}
+.ib {
+	width: 36px;
+	height: 36px;
+	border-radius: var(--radius);
+	background: var(--g2);
+	display: grid;
+	place-items: center;
+	flex: none;
+}
+.ib:hover {
+	background: var(--g3);
+}
+.ib.p {
+	background: var(--g9);
+	color: #101316;
+}
+.ib.p:hover {
+	background: #fff;
+}
+.ib svg {
+	display: block;
+}
+.empty {
+	color: var(--g5);
+	font-size: 13px;
+}
+.err {
+	color: var(--err);
+}
+@media (prefers-reduced-motion: reduce) {
+	* {
+		transition: none !important;
+		animation: none !important;
+	}
+}
