@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Camera app mockup: radar loop</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g0:#0E1114;--g1:#121518;--g2:#1C2126;--g3:#2A3138;--g4:#3D4650;--g5:#808B96;--g7:#A9B4BE;--g9:#E9EDF1;
+--r0:#232A31;--r1:#9BE0FF;--r2:#3CC46B;--r3:#F2CF3A;--r4:#F08A24;--r5:#D7373A;--live:#C42B30;--replay:#F2CF3A;--warn:#F08A24;--ok:#3CC46B}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#08090B}
+body{font:14px "Public Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--g9);padding:40px;display:grid;gap:56px;justify-content:center}
+svg{display:block}
+::selection{background:var(--r1);color:var(--g0)}
+.board-h{max-width:1440px}
+.board-h h1{font-size:28px;font-weight:700;letter-spacing:-.01em}
+.board-h p{color:var(--g7);margin-top:6px;max-width:80ch;line-height:1.5}
+.cap{font-size:13px;color:var(--g7);margin-bottom:12px}.cap b{color:var(--g9);font-weight:600}
+.frame{background:var(--g1);border-radius:10px;overflow:hidden;outline:1px solid var(--g2);position:relative}
+.desk{width:1440px;height:900px;display:grid;grid-template-rows:56px 844px}
+/* shared shell */
+.top{display:flex;align-items:center;gap:24px;padding:0 20px;background:var(--g0);border-bottom:1px solid var(--g2)}
+.brand{font-weight:700;font-size:16px}
+.tabs{display:flex;gap:2px;height:100%}
+.tabs b{display:flex;align-items:center;padding:0 14px;font-weight:500;color:var(--g7);box-shadow:inset 0 -2px 0 transparent}
+.tabs b.on{color:var(--g9);box-shadow:inset 0 -2px 0 var(--g9)}
+.top .r{margin-left:auto;display:flex;gap:10px;align-items:center;color:var(--g7);font-size:13px}
+.chipbtn{background:var(--g2);color:var(--g9);padding:7px 12px;border-radius:6px;font-weight:500;display:flex;gap:7px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--live);flex:none}
+.wrap{display:grid;grid-template-columns:350px 1fr;min-height:0}
+/* activity panel */
+.act{background:var(--g0);border-right:1px solid var(--g2);display:grid;grid-template-rows:auto auto auto 1fr auto;min-height:0}
+.ah{padding:18px 20px 6px;display:flex;align-items:baseline}.ah h2{font-size:15px;font-weight:600}.ah span{margin-left:auto;font-size:12px;color:var(--g7)}
+.axis{display:flex;justify-content:space-between;padding:4px 20px 8px;font-size:11px;color:var(--g5)}
+.cam{padding:12px 20px 14px;border-top:1px solid var(--g2)}
+.cam.on{background:var(--g2)}
+.cam .n{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:9px}
+.cam .n i{width:7px;height:7px;border-radius:50%;background:var(--ok)}.cam .n i.w{background:var(--warn)}
+.cam .n small{margin-left:auto;font-weight:400;font-size:12px;color:var(--g7)}
+.strip{height:16px;border-radius:2px;position:relative}
+.strip::after{content:"";position:absolute;top:-3px;bottom:-3px;left:90.3%;width:2px;background:var(--g9)}
+.strip .hover{position:absolute;top:-4px;bottom:-4px;box-shadow:0 0 0 2px var(--g9);border-radius:2px}
+.hour{padding:14px 20px;border-top:1px solid var(--g2);display:grid;gap:2px;align-content:start}
+.hour h3{font-size:12px;font-weight:600;color:var(--g7);margin-bottom:6px}
+.ev{display:grid;grid-template-columns:12px 72px 1fr auto;gap:10px;align-items:center;padding:7px 8px;border-radius:5px;font-size:13px}
+.ev.on{background:var(--g2)}
+.ev .sw{width:10px;height:10px;border-radius:2px}
+.ev .t{color:var(--g9)}.ev .c{color:var(--g7)}.ev .l{color:var(--g7);font-size:12px}
+.legend{padding:16px 20px 20px;border-top:1px solid var(--g2)}
+.legend p{font-size:12px;color:var(--g7);margin-bottom:8px}
+.sw6{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}.sw6 span{height:10px}
+.lab6{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;font-size:12px;color:var(--g5);margin-top:5px}
+/* stage */
+.stage{display:grid;grid-template-columns:1fr 168px;align-content:start;gap:14px 12px;padding:18px 20px;min-height:0}
+.video{position:relative;aspect-ratio:3/2;background:var(--g0);border-radius:4px;overflow:hidden}
+.ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--g5);font-size:13px;text-align:center}
+.stamp{position:absolute;left:16px;top:16px;display:flex;border-radius:5px;overflow:hidden;font-weight:600}
+.stamp b{background:var(--replay);color:#14181C;padding:7px 10px;font-size:12px;letter-spacing:.06em}
+.stamp b.live{background:var(--live);color:#fff}
+.stamp span{background:rgba(14,17,20,.88);padding:7px 12px;font-size:17px}
+.stamp.sm b{padding:4px 7px;font-size:12px}.stamp.sm span{padding:4px 8px;font-size:12.5px}.stamp.sm{left:10px;top:10px}
+.res{position:absolute;right:14px;top:16px;font-size:12px;color:var(--g7);background:rgba(14,17,20,.88);padding:6px 9px;border-radius:5px}
+.res.conv{color:var(--r3)}
+.res.sm{right:9px;top:10px;font-size:12px;padding:4px 7px}
+.vname{position:absolute;left:16px;bottom:14px;font-size:20px;font-weight:700}
+.vname.sm{left:10px;bottom:9px;font-size:14px}
+.vact{position:absolute;right:14px;bottom:14px;display:flex;gap:6px}
+.thumbs{display:grid;gap:8px;align-content:start}
+.th{position:relative;aspect-ratio:704/576;background:var(--g0);border-radius:3px;overflow:hidden}
+.th b{position:absolute;left:8px;bottom:6px;font-size:12.5px;font-weight:600}
+.th i{position:absolute;right:7px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--live)}
+.th .msg{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;color:var(--warn)}
+.th.w b{color:var(--warn)}
+.loop{grid-column:1/-1;background:var(--g0);border-radius:6px;padding:12px 14px;display:grid;grid-template-columns:auto auto 1fr auto;gap:14px;align-items:center}
+.ctrls{display:flex;gap:4px}
+.ib{width:36px;height:36px;border-radius:6px;background:var(--g2);display:grid;place-items:center}
+.ib.p{background:var(--g9)}
+.seg{display:flex;background:var(--g2);border-radius:6px;padding:3px}
+.seg b{font-weight:500;font-size:12.5px;padding:6px 10px;border-radius:4px;color:var(--g7)}.seg b.on{background:var(--g4);color:var(--g9)}
+.track{position:relative;height:44px}
+.track .tick{position:absolute;bottom:0;width:1px;height:6px;background:var(--g3)}
+.track .tt{position:absolute;bottom:10px;font-size:12px;color:var(--g5);transform:translateX(-50%)}
+.track .base{position:absolute;left:0;right:0;top:8px;height:12px;background:var(--r0);border-radius:2px}
+.track .e{position:absolute;top:8px;height:12px}
+.track .pos{position:absolute;top:2px;height:24px;width:2px;background:var(--g9)}
+.track .selr{position:absolute;top:4px;height:20px;box-shadow:0 0 0 2px var(--g9);border-radius:2px}
+.tot{display:flex;align-items:center;gap:14px}
+.tot p{font-size:12.5px;color:var(--g7);line-height:1.35;text-align:right}.tot p strong{color:var(--g9);font-weight:600}
+.btn{background:var(--g9);color:#101316;font-weight:600;padding:10px 14px;border-radius:6px;white-space:nowrap;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.btn.g{background:var(--g2);color:var(--g9)}
+.btn.sm{padding:7px 11px;font-size:13px}
+.cards{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.card{background:var(--g0);border-radius:6px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:13px;box-shadow:inset 0 0 0 1px var(--g2)}
+.card.on{box-shadow:inset 0 0 0 2px var(--g9)}
+.card .sw{width:10px;height:28px;border-radius:2px;grid-row:span 2}
+.card small{color:var(--g7);font-size:12px}
+.card .len{color:var(--g7);font-size:12px;grid-row:span 2}
+.note{position:absolute;right:20px;bottom:8px;font-size:12px;color:var(--g5)}
+/* live grid */
+.lgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:18px 20px;align-content:start}
+.lt{position:relative;aspect-ratio:704/576;background:var(--g0);border-radius:4px;overflow:hidden}
+.lt.big{grid-column:span 2;grid-row:span 2}
+.lt.foc{box-shadow:0 0 0 2px var(--g9)}
+.lt .heat{position:absolute;left:0;right:0;bottom:0;height:4px}
+.lt.empty{background:transparent;box-shadow:inset 0 0 0 1px var(--g3)}
+/* phone */
+.phones{display:flex;gap:40px;flex-wrap:wrap}
+.phone{width:390px;height:844px;display:grid;grid-template-rows:44px auto auto 1fr auto 78px;background:var(--g1);border-radius:36px;overflow:hidden;outline:8px solid #000;position:relative}
+.sb{display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:14px;font-weight:600}
+.ph-h{display:flex;align-items:center;padding:8px 16px 12px;gap:10px}
+.ph-h h2{font-size:22px;font-weight:700}
+.ph-h .chipbtn{margin-left:auto;font-size:13px;padding:6px 10px}
+.pvideo{position:relative;aspect-ratio:3/2;background:var(--g0)}
+.pchips{display:flex;gap:6px;padding:12px 16px;overflow:hidden}
+.pchip{flex:none;background:var(--g2);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:500;display:flex;gap:6px;align-items:center;color:var(--g7)}
+.pchip.on{background:var(--g9);color:var(--g0)}
+.pchip i{width:7px;height:7px;border-radius:50%;background:var(--ok)}.pchip i.w{background:var(--warn)}
+.plist{overflow:hidden}
+.plist .cam{padding:11px 16px 13px}
+.ploop{background:var(--g0);border-top:1px solid var(--g2);padding:10px 16px;display:grid;gap:10px}
+.ploop .row{display:flex;gap:8px;align-items:center}
+.ploop .row .seg{margin-left:auto}
+.ploop .track{height:30px}
+.pnav{display:grid;grid-template-columns:repeat(3,1fr);background:var(--g0);border-top:1px solid var(--g2);padding:8px 0 22px}
+.pnav b{display:grid;justify-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--g7)}
+.pnav b.on{color:var(--g9)}
+.scrim{position:absolute;inset:0;background:rgba(5,6,8,.55)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--g2);border-radius:18px 18px 0 0;padding:10px 18px 30px;display:grid;gap:14px}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--g4);justify-self:center}
+.sheet h3{font-size:18px;font-weight:700}
+.rng{background:var(--g0);border-radius:8px;padding:12px 14px;display:grid;gap:4px}
+.rng b{font-size:20px;font-weight:700}.rng span{font-size:13px;color:var(--g7)}
+.radio{display:flex;gap:12px;align-items:center;background:var(--g1);border-radius:8px;padding:12px 14px;font-size:14px;box-shadow:inset 0 0 0 1px var(--g3)}
+.radio.on{box-shadow:inset 0 0 0 2px var(--g9)}
+.radio i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--g7);flex:none;margin-top:1px}
+.radio.on i{box-shadow:inset 0 0 0 5px var(--g9)}
+.radio small{display:block;color:var(--g7);font-size:12.5px;margin-top:2px}
+/* states */
+.states{width:1440px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.st{background:var(--g1);border-radius:10px;padding:16px;outline:1px solid var(--g2);display:grid;gap:10px;align-content:start}
+.st h4{font-size:12px;font-weight:600;color:var(--g7)}
+.st .lt{width:100%}
+.prog{height:6px;background:var(--g3);border-radius:3px;overflow:hidden}.prog span{display:block;height:100%;background:var(--g9)}
+.exprow{background:var(--g0);border-radius:8px;padding:12px;display:grid;gap:8px;font-size:13px}
+.exprow .hd{display:flex;justify-content:space-between}.exprow .hd b{font-weight:600}.exprow .hd span{color:var(--g7)}
+.err{color:#FF8F8A}
+.empty-strip{height:18px;border-radius:2px;background:var(--r0);display:grid;place-items:center;font-size:12px;color:var(--g7)}
+</style></head><body>
+
+<header class="board-h">
+  <h1>Camera app: radar loop mockup</h1>
+  <p>Desktop Review and Live, phone Live and Export, and the states the build must handle. Camera names, resolutions and codecs are real (from the NVR). Motion activity and event times are <b>sample data</b>; the real app fills them from the NVR's recording search. Grey boxes stand in for video.</p>
+</header>
+
+<!-- 1. Desktop review -->
+<section>
+  <p class="cap"><b>1. Desktop, Review.</b> Strips show seconds of motion per 15 min. Clicking a cell replays it on the stage; the loop bar steps through the hour's events; a selection shows its running total before export.</p>
+  <div class="frame desk">
+    <header class="top"><span class="brand">Cameras</span><nav class="tabs"><b>Live</b><b class="on">Review</b><b>Exports</b></nav>
+      <div class="r"><span>NVR-L81</span><span class="chipbtn">Sun 13 Dec 2026</span><span class="chipbtn"><span class="dot"></span>Go live</span></div></header>
+    <div class="wrap">
+      <aside class="act">
+        <div class="ah"><h2>Motion, last 24 h</h2><span>15 min steps</span></div>
+        <div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>now</span></div>
+        <div>
+          <div class="cam on"><div class="n"><i></i>Office<small>last 21:28</small></div><div class="strip" style="background:linear-gradient(90deg,var(--r0) 0 7%,var(--r1) 7% 8%,var(--r0) 8% 33%,var(--r1) 33% 35%,var(--r2) 35% 37%,var(--r0) 37% 51%,var(--r2) 51% 53%,var(--r0) 53% 77%,var(--r1) 77% 79%,var(--r0) 79% 87%,var(--r3) 87% 88.5%,var(--r4) 88.5% 89.5%,var(--r0) 89.5% 90.3%,transparent 90.3%)"><span class="hover" style="left:88.5%;width:1%"></span></div></div>
+          <div class="cam"><div class="n"><i></i>Hall<small>last 19:15</small></div><div class="strip" style="background:linear-gradient(90deg,var(--r0) 0 32%,var(--r1) 32% 34%,var(--r0) 34% 66%,var(--r1) 66% 68%,var(--r0) 68% 80%,var(--r2) 80% 81.5%,var(--r0) 81.5% 90.3%,transparent 90.3%)"></div></div>
+          <div class="cam"><div class="n"><i></i>Courtyard<small>moving now</small></div><div class="strip" style="background:linear-gradient(90deg,var(--r0) 0 37%,var(--r2) 37% 40%,var(--r3) 40% 41%,var(--r0) 41% 60%,var(--r1) 60% 64%,var(--r0) 64% 77%,var(--r2) 77% 79%,var(--r0) 79% 88%,var(--r3) 88% 89%,var(--r5) 89% 90.3%,transparent 90.3%)"></div></div>
+          <div class="cam"><div class="n"><i class="w"></i>Back<small>reconnecting</small></div><div class="strip" style="background:linear-gradient(90deg,var(--r0) 0 59%,var(--g4) 59% 61%,var(--r0) 61% 83%,var(--r4) 83% 85%,var(--g4) 85% 87%,var(--r0) 87% 90.3%,transparent 90.3%)"></div></div>
+          <div class="cam"><div class="n"><i></i>Upstairs<small>last 17:20</small></div><div class="strip" style="background:linear-gradient(90deg,var(--r0) 0 71%,var(--r2) 71% 73%,var(--r0) 73% 90.3%,transparent 90.3%)"></div></div>
+        </div>
+        <div class="hour"><h3>Office, 21:15 – 21:30</h3>
+          <div class="ev"><span class="sw" style="background:var(--r1)"></span><span class="t">21:05:44</span><span class="c">Motion</span><span class="l">8 s</span></div>
+          <div class="ev on"><span class="sw" style="background:var(--r4)"></span><span class="t">21:28:11</span><span class="c">Motion, exported</span><span class="l">20 s</span></div>
+        </div>
+        <div class="legend"><p>Seconds of motion per 15 minutes, grey = video loss</p>
+          <div class="sw6"><span style="background:var(--r0)"></span><span style="background:var(--r1)"></span><span style="background:var(--r2)"></span><span style="background:var(--r3)"></span><span style="background:var(--r4)"></span><span style="background:var(--r5)"></span></div>
+          <div class="lab6"><span>none</span><span>&lt;10 s</span><span>&lt;30 s</span><span>&lt;1 m</span><span>&lt;3 m</span><span>3 m+</span></div></div>
+      </aside>
+      <main class="stage">
+        <div class="video"><span class="ph">Office main stream</span>
+          <div class="stamp"><b>REPLAY</b><span>Sun 13 Dec 21:28:11 AEDT</span></div>
+          <span class="res">MAIN 3072×2048 H.265</span><span class="vname">Office</span>
+          <div class="vact"><span class="btn g sm">Snapshot</span><span class="btn g sm">Full screen</span></div></div>
+        <div class="thumbs"><div class="th"><i></i><b>Hall</b></div><div class="th"><i></i><b>Courtyard</b></div><div class="th w"><span class="msg">reconnecting</span><b>Back</b></div><div class="th"><i></i><b>Upstairs</b></div></div>
+        <div class="loop">
+          <div class="ctrls">
+            <span class="ib"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#E9EDF1" stroke-width="1.6"><path d="M3 3v10M13 3 6 8l7 5z"/></svg></span>
+            <span class="ib p"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="4" y="3" width="2.6" height="10" fill="#101316"/><rect x="9.4" y="3" width="2.6" height="10" fill="#101316"/></svg></span>
+            <span class="ib"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#E9EDF1" stroke-width="1.6"><path d="M13 3v10M3 3l7 5-7 5z"/></svg></span></div>
+          <div class="seg"><b class="on">Loop 1 h</b><b>3 h</b><b>24 h</b></div>
+          <div class="track"><div class="base"></div>
+            <div class="e" style="left:41%;width:1.5%;background:var(--r1)"></div><div class="e" style="left:79%;width:2%;background:var(--r4)"></div><div class="e" style="left:92%;width:4%;background:var(--r5)"></div>
+            <div class="selr" style="left:79%;width:2%"></div><div class="pos" style="left:79.6%"></div>
+            <span class="tick" style="left:0"></span><span class="tt" style="left:2%">20:40</span><span class="tick" style="left:25%"></span><span class="tt" style="left:25%">20:55</span><span class="tick" style="left:50%"></span><span class="tt" style="left:50%">21:10</span><span class="tick" style="left:75%"></span><span class="tt" style="left:75%">21:25</span><span class="tick" style="left:100%"></span><span class="tt" style="left:97%">21:40</span></div>
+          <div class="tot"><p><strong>21:28:11 – 21:28:31. 20 s</strong><br>≈ 9.6 MB, limit 30 min</p><span class="btn">Export as EXP-0003</span></div>
+        </div>
+        <div class="cards">
+          <div class="card"><span class="sw" style="background:var(--r1)"></span><b>21:05:44 Office</b><span class="len">8 s</span><small>Motion</small></div>
+          <div class="card on"><span class="sw" style="background:var(--r4)"></span><b>21:28:11 Office</b><span class="len">20 s</span><small>Motion, EXP-0002</small></div>
+          <div class="card"><span class="sw" style="background:var(--r5)"></span><b>21:39:02 Courtyard</b><span class="len">ongoing</span><small>Motion</small></div>
+          <div class="card"><span class="sw" style="background:var(--g4)"></span><b>20:51:30 Back</b><span class="len">2 m</span><small>Video loss</small></div>
+        </div>
+      </main>
+    </div>
+    <span class="note">Sample activity</span>
+  </div>
+</section>
+
+<!-- 2. Desktop live -->
+<section>
+  <p class="cap"><b>2. Desktop, Live.</b> The same activity panel stays on the left. The grid reflows by whole tiles, the followed camera is large, and the bar under each tile shows its current motion intensity.</p>
+  <div class="frame desk">
+    <header class="top"><span class="brand">Cameras</span><nav class="tabs"><b class="on">Live</b><b>Review</b><b>Exports</b></nav>
+      <div class="r"><span>NVR-L81</span><span class="chipbtn">Grid</span><span class="chipbtn">Sub streams</span></div></header>
+    <div class="wrap">
+      <aside class="act" style="grid-template-rows:auto auto 1fr auto">
+        <div class="ah"><h2>Motion, last 24 h</h2><span>15 min steps</span></div>
+        <div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>now</span></div>
+        <div>
+          <div class="cam on"><div class="n"><i></i>Office<small>last 21:28</small></div><div class="strip" style="background:linear-gradient(90deg,var(--r0) 0 7%,var(--r1) 7% 8%,var(--r0) 8% 33%,var(--r1) 33% 35%,var(--r2) 35% 37%,var(--r0) 37% 51%,var(--r2) 51% 53%,var(--r0) 53% 77%,var(--r1) 77% 79%,var(--r0) 79% 87%,var(--r3) 87% 88.5%,var(--r4) 88.5% 89.5%,var(--r0) 89.5% 90.3%,transparent 90.3%)"></div></div>
+          <div class="cam"><div class="n"><i></i>Hall<small>last 19:15</small></div><div class="strip" style="background:linear-gradient(90deg,var(--r0) 0 32%,var(--r1) 32% 34%,var(--r0) 34% 66%,var(--r1) 66% 68%,var(--r0) 68% 80%,var(--r2) 80% 81.5%,var(--r0) 81.5% 90.3%,transparent 90.3%)"></div></div>
+          <div class="cam"><div class="n"><i></i>Courtyard<small>moving now</small></div><div class="strip" style="background:linear-gradient(90deg,var(--r0) 0 37%,var(--r2) 37% 40%,var(--r3) 40% 41%,var(--r0) 41% 60%,var(--r1) 60% 64%,var(--r0) 64% 77%,var(--r2) 77% 79%,var(--r0) 79% 88%,var(--r3) 88% 89%,var(--r5) 89% 90.3%,transparent 90.3%)"></div></div>
+          <div class="cam"><div class="n"><i class="w"></i>Back<small>reconnecting</small></div><div class="strip" style="background:linear-gradient(90deg,var(--r0) 0 59%,var(--g4) 59% 61%,var(--r0) 61% 83%,var(--r4) 83% 85%,var(--g4) 85% 87%,var(--r0) 87% 90.3%,transparent 90.3%)"></div></div>
+          <div class="cam"><div class="n"><i></i>Upstairs<small>last 17:20</small></div><div class="strip" style="background:linear-gradient(90deg,var(--r0) 0 71%,var(--r2) 71% 73%,var(--r0) 73% 90.3%,transparent 90.3%)"></div></div>
+        </div>
+        <div class="legend"><p>Seconds of motion per 15 minutes, grey = video loss</p>
+          <div class="sw6"><span style="background:var(--r0)"></span><span style="background:var(--r1)"></span><span style="background:var(--r2)"></span><span style="background:var(--r3)"></span><span style="background:var(--r4)"></span><span style="background:var(--r5)"></span></div>
+          <div class="lab6"><span>none</span><span>&lt;10 s</span><span>&lt;30 s</span><span>&lt;1 m</span><span>&lt;3 m</span><span>3 m+</span></div></div>
+      </aside>
+      <main class="lgrid">
+        <div class="lt big foc"><span class="ph">Office video</span><div class="stamp"><b class="live">LIVE</b><span>21:40:12</span></div><span class="res">MAIN 3072×2048 H.265</span><span class="vname">Office</span><span class="heat" style="background:var(--r0)"></span></div>
+        <div class="lt"><span class="ph">Hall video</span><div class="stamp sm"><b class="live">LIVE</b><span>21:40:12</span></div><span class="res sm">SUB H.265</span><span class="vname sm">Hall</span><span class="heat" style="background:var(--r0)"></span></div>
+        <div class="lt"><span class="ph">Courtyard video</span><div class="stamp sm"><b class="live">LIVE</b><span>21:40:12</span></div><span class="res sm">SUB H.265</span><span class="vname sm">Courtyard</span><span class="heat" style="background:var(--r5)"></span></div>
+        <div class="lt"><span class="ph" style="color:var(--warn)">Reconnecting… last frame 21:39:58</span><span class="vname sm" style="color:var(--warn)">Back</span><span class="heat" style="background:var(--g4)"></span></div>
+        <div class="lt"><span class="ph">Upstairs video</span><div class="stamp sm"><b class="live">LIVE</b><span>21:40:12</span></div><span class="res sm conv">H.264 conv.</span><span class="vname sm">Upstairs</span><span class="heat" style="background:var(--r0)"></span></div>
+        <div class="lt empty"><span class="ph" style="color:var(--g5)">Channels 6–8 not connected</span></div>
+      </main>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Phones -->
+<section>
+  <p class="cap"><b>3. Phone.</b> Live on the left: one camera at a time, swipe the chips or tap a strip. Review on the right, with the export sheet open. The loop bar and navigation stay within thumb reach.</p>
+  <div class="phones">
+    <div class="phone">
+      <div class="sb"><span>21:40</span><span>VPN 5G</span></div>
+      <div class="ph-h"><h2>Live</h2><span class="chipbtn"><span class="dot"></span>Office</span></div>
+      <div class="pvideo"><span class="ph">Office sub stream</span><div class="stamp sm"><b class="live">LIVE</b><span>21:40:12</span></div><span class="res sm">SUB 704×576 H.265</span></div>
+      <div style="overflow:hidden">
+        <div class="pchips"><span class="pchip on"><i></i>Office</span><span class="pchip"><i></i>Hall</span><span class="pchip"><i></i>Courtyard</span><span class="pchip"><i class="w"></i>Back</span><span class="pchip"><i></i>Upstairs</span></div>
+        <div class="plist">
+          <div class="axis" style="padding:2px 16px 6px"><span>00</span><span>06</span><span>12</span><span>18</span><span>now</span></div>
+          <div class="cam on"><div class="n"><i></i>Office<small>last 21:28</small></div><div class="strip" style="background:linear-gradient(90deg,var(--r0) 0 7%,var(--r1) 7% 8%,var(--r0) 8% 33%,var(--r1) 33% 35%,var(--r2) 35% 37%,var(--r0) 37% 51%,var(--r2) 51% 53%,var(--r0) 53% 77%,var(--r1) 77% 79%,var(--r0) 79% 87%,var(--r3) 87% 88.5%,var(--r4) 88.5% 89.5%,var(--r0) 89.5% 90.3%,transparent 90.3%)"></div></div>
+          <div class="cam"><div class="n"><i></i>Hall<small>last 19:15</small></div><div class="strip" style="background:linear-gradient(90deg,var(--r0) 0 32%,var(--r1) 32% 34%,var(--r0) 34% 66%,var(--r1) 66% 68%,var(--r0) 68% 80%,var(--r2) 80% 81.5%,var(--r0) 81.5% 90.3%,transparent 90.3%)"></div></div>
+          <div class="cam"><div class="n"><i></i>Courtyard<small>moving now</small></div><div class="strip" style="background:linear-gradient(90deg,var(--r0) 0 37%,var(--r2) 37% 40%,var(--r3) 40% 41%,var(--r0) 41% 60%,var(--r1) 60% 64%,var(--r0) 64% 77%,var(--r2) 77% 79%,var(--r0) 79% 88%,var(--r3) 88% 89%,var(--r5) 89% 90.3%,transparent 90.3%)"></div></div>
+          <div class="cam"><div class="n"><i class="w"></i>Back<small>reconnecting</small></div><div class="strip" style="background:linear-gradient(90deg,var(--r0) 0 59%,var(--g4) 59% 61%,var(--r0) 61% 83%,var(--r4) 83% 85%,var(--g4) 85% 87%,var(--r0) 87% 90.3%,transparent 90.3%)"></div></div>
+        </div>
+      </div>
+      <div class="ploop"><div class="row"><span class="ib"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#E9EDF1" stroke-width="1.6"><path d="M13 3 6 8l7 5z"/></svg></span><span style="font-size:13px;color:var(--g7)">Back to last event at 21:28</span><span class="seg"><b class="on">Live</b><b>1 h</b></span></div></div>
+      <nav class="pnav"><b class="on"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="5" width="12" height="12" rx="2"/><path d="m14.5 9 5-3v10l-5-3"/></svg>Live</b><b><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="8"/><path d="M11 6v5l3 2"/></svg>Review</b><b><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M11 3v11m-4-4 4 4 4-4M4 18h14"/></svg>Exports</b></nav>
+    </div>
+
+    <div class="phone">
+      <div class="sb"><span>21:41</span><span>VPN 5G</span></div>
+      <div class="ph-h"><h2>Review</h2><span class="chipbtn">Sun 13 Dec</span></div>
+      <div class="pvideo"><span class="ph">Office replay</span><div class="stamp sm"><b>REPLAY</b><span>21:28:11</span></div><span class="res sm">SUB H.265</span></div>
+      <div></div><div></div>
+      <div class="ploop"><div class="track"><div class="base"></div><div class="e" style="left:79%;width:3%;background:var(--r4)"></div><div class="selr" style="left:79%;width:3%"></div><div class="pos" style="left:80%"></div></div></div>
+      <nav class="pnav"><b>Live</b><b class="on">Review</b><b>Exports</b></nav>
+      <div class="scrim"></div>
+      <div class="sheet">
+        <span class="grab"></span>
+        <h3>Export clip</h3>
+        <div class="rng"><span>Office, Sun 13 Dec 2026</span><b>21:28:11 – 21:28:31</b><span>20 s, main stream 3072×2048, ≈ 9.6 MB, limit 30 min</span></div>
+        <div class="radio on"><i></i><div>MP4 H.265</div></div>
+        <div class="radio"><i></i><div>MP4 H.264 (compatible)</div></div>
+        <span class="btn" style="padding:14px">Export as EXP-0003</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. States -->
+<section>
+  <p class="cap"><b>4. States.</b> Status is always shown honestly: converted, reconnecting, offline, exporting, failed, no motion.</p>
+  <div class="states">
+    <div class="st"><h4>Live, native H.265</h4><div class="lt"><span class="ph">video</span><div class="stamp sm"><b class="live">LIVE</b><span>21:40:12</span></div><span class="res sm">SUB H.265</span><span class="vname sm">Hall</span></div></div>
+    <div class="st"><h4>Live, converted for this browser</h4><div class="lt"><span class="ph">video</span><div class="stamp sm"><b class="live">LIVE</b><span>21:40:13</span></div><span class="res sm conv">H.264 converted, +1 s</span><span class="vname sm">Upstairs</span></div></div>
+    <div class="st"><h4>Reconnecting (never a frozen "live")</h4><div class="lt"><span class="ph" style="color:var(--warn)">Reconnecting… attempt 2<br>last frame 21:39:58</span><span class="vname sm" style="color:var(--warn)">Back</span></div></div>
+    <div class="st"><h4>NVR unreachable</h4><div class="lt"><span class="ph" style="color:#FF8F8A">Can't reach the NVR at 10.4.51.2<br>Check the connection, then retry</span><span class="vname sm">All cameras</span></div></div>
+    <div class="st"><h4>Export preparing</h4><div class="exprow"><div class="hd"><b>EXP-0003. Office</b><span>42 %</span></div><div class="prog"><span style="width:42%"></span></div><span style="color:var(--g7)">Fetching 21:28:11 – 21:28:31 from the NVR</span></div></div>
+    <div class="st"><h4>Export ready</h4><div class="exprow"><div class="hd"><b>EXP-0002. Office</b><span>9.6 MB</span></div><div style="display:flex;gap:6px"><span class="btn sm">Download MP4</span><span class="btn g sm">Copy link</span></div></div></div>
+    <div class="st"><h4>Export failed</h4><div class="exprow"><div class="hd"><b class="err">EXP-0004. Back</b><span>failed</span></div><span style="color:var(--g7)">No recording for 20:51–20:53 (video loss). Pick a range with recording.</span><span class="btn g sm" style="justify-self:start">Change range</span></div></div>
+    <div class="st"><h4>No motion today</h4><div class="cam" style="border:0;padding:0"><div class="n"><i></i>Upstairs<small>no motion since 00:00</small></div><div class="empty-strip">recorded continuously, no motion events</div></div></div>
+  </div>
+</section>
+</body></html>
