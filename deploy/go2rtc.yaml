@@ -1,0 +1,12 @@
+# go2rtc in Docker. The app registers streams through the API at runtime (with NVR credentials),
+# so the live config is copied to a tmpfs at start and never written back to disk.
+api:
+  listen: ":1984"          # reachable only on the compose network; Caddy exposes just the websocket
+  base_path: "/go2rtc"
+  origin: ""
+rtsp:
+  listen: "127.0.0.1:8554" # loopback only: ffmpeg reads from here for the H.264 fallback
+webrtc:
+  listen: ""               # browsers use MSE/HLS over the websocket
+log:
+  level: info

@@ -1,0 +1,14 @@
+# go2rtc for local development (run via `pnpm go2rtc` in app/).
+# Streams are registered at runtime by the app through the API; nothing secret lives here.
+api:
+  listen: "127.0.0.1:1984"
+  base_path: "/go2rtc"
+  origin: ""
+rtsp:
+  listen: "127.0.0.1:8554"   # loopback only: ffmpeg reads from here for the H.264 fallback
+webrtc:
+  listen: ""        # browsers use MSE/HLS over the websocket
+ffmpeg:
+  bin: "ffmpeg"
+log:
+  level: info

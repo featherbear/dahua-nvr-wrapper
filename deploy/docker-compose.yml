@@ -1,0 +1,42 @@
+# Run from this folder:  docker compose --env-file ../.env up -d --build
+# ../.env needs NVR_HOST, NVR_USER, NVR_PASS, APP_USERS (from `pnpm hash-password`), APP_SESSION_SECRET.
+services:
+  app:
+    build: ../app
+    restart: unless-stopped
+    environment:
+      NVR_HOST: ${NVR_HOST}
+      NVR_USER: ${NVR_USER}
+      NVR_PASS: ${NVR_PASS}
+      APP_USERS: ${APP_USERS}
+      APP_SESSION_SECRET: ${APP_SESSION_SECRET}
+      GO2RTC_API: http://go2rtc:1984/go2rtc
+      PROTOCOL_HEADER: x-forwarded-proto
+      HOST_HEADER: x-forwarded-host
+    volumes:
+      - exports:/data
+    depends_on: [go2rtc]
+
+  go2rtc:
+    image: alexxit/go2rtc:1.10.0
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c", "cp /etc/go2rtc.template.yaml /config/go2rtc.yaml && exec go2rtc -config /config/go2rtc.yaml"]
+    volumes:
+      - ./go2rtc.yaml:/etc/go2rtc.template.yaml:ro
+    tmpfs:
+      - /config
+
+  caddy:
+    image: caddy:2.10
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [app, go2rtc]
+
+volumes:
+  exports:
+  caddy-data:

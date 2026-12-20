@@ -1,0 +1,22 @@
+# SITE_ADDRESS: ":80" for plain HTTP on the VPN/LAN, or a hostname for automatic HTTPS.
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	# Video websocket: signed-in users only (the app checks the session cookie).
+	@video path /go2rtc/api/ws /go2rtc/api/ws/*
+	handle @video {
+		forward_auth app:3000 {
+			uri /api/auth/check
+		}
+		reverse_proxy go2rtc:1984
+	}
+
+	# Nothing else of go2rtc is public (its API can add streams).
+	handle /go2rtc/* {
+		respond 404
+	}
+
+	handle {
+		reverse_proxy app:3000
+	}
+}
